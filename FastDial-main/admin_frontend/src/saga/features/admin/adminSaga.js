@@ -146,7 +146,9 @@ function* loginSaga(action) {
     localStorage.setItem("adminId", response.data.admin.id.toString());
     yield put(adminLoginSuccess(loginData));
   } catch (error) {
-    yield put(adminLoginFailure(error.message));
+    const message =
+      error.response?.data?.message || error.message || "Login failed";
+    yield put(adminLoginFailure(message));
   }
 }
 

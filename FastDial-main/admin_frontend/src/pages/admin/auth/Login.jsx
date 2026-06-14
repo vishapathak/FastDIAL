@@ -177,7 +177,7 @@ const Login = () => {
               >
                 {loading ? 'Logging in...' : 'Login'}
               </button>
-              {error && <p className="text-red-500 mt-2">Enter correct Email and Password</p>}
+              {error && <p className="text-red-500 mt-2">{error}</p>}
               <p 
                 className="text-blue-500 mt-4 cursor-pointer text-center"
                 onClick={() => setShowForgotPassword(true)}

@@ -30,7 +30,7 @@ module.exports = (err, req, res, next) => {
   err.status = err.status || "error";
 
   if (process.env.NODE_ENV && process.env.NODE_ENV.trim() === "development") {
-    sendErrorDev(err, req, res);
+    return sendErrorDev(err, req, res);
   }
 
   // Production error
