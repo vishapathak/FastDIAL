@@ -10,11 +10,11 @@
 
 The Flutter Flirt project is a **multi-product SaaS platform** comprising three independent but architecturally similar applications:
 
-| Product | Domain | Purpose |
-|---|---|---|
-| **FastDial** | Service Marketplace | Connects customers with service vendors (plumbing, electricians, etc.), supports real-time chat, location tracking, bookings, subscriptions, and Razorpay payments |
-| **GIA-FORM** | Legal/Government Forms + School LMS | Processes legal documents (GST registration, property registration, affidavits, etc.) with vendor assignment. Also includes a full school LMS (GIA School) with courses, videos, Q&A |
-| **Service-Form** | Dynamic Form Platform | Dynamic form builder with vendor assignment workflows, auto-expiry cascading, and integrated payments |
+| Product          | Domain                              | Purpose                                                                                                                                                                              |
+| ---------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **FastDial**     | Service Marketplace                 | Connects customers with service vendors (plumbing, electricians, etc.), supports real-time chat, location tracking, bookings, subscriptions, and Razorpay payments                   |
+| **GIA-FORM**     | Legal/Government Forms + School LMS | Processes legal documents (GST registration, property registration, affidavits, etc.) with vendor assignment. Also includes a full school LMS (GIA School) with courses, videos, Q&A |
+| **Service-Form** | Dynamic Form Platform               | Dynamic form builder with vendor assignment workflows, auto-expiry cascading, and integrated payments                                                                                |
 
 ## Architecture Overview
 
@@ -75,20 +75,20 @@ graph TB
 
 ## Tech Stack (All Repos)
 
-| Layer | Technology | Version |
-|---|---|---|
-| **Runtime** | Node.js | 18+ |
-| **Backend Framework** | Express.js | 4.x (FastDial, GIA), 5.x (Service-Form) |
-| **Database** | MySQL | 8.x via mysql2 |
-| **Frontend** | React + Vite | React 18/19 |
-| **CSS** | TailwindCSS | 3.x / 4.x |
-| **Auth** | JWT (jsonwebtoken) | Bearer token |
-| **Passwords** | bcrypt / bcryptjs | Salted hashing |
-| **File Upload** | multer + AWS S3 | Memory storage → S3 |
-| **Payments** | Razorpay | INR currency |
-| **OTP** | MessageCentral | SMS verification |
-| **Real-time** | Socket.IO | 4.x |
-| **Email** | Nodemailer + Gmail SMTP | — |
+| Layer                 | Technology              | Version                                 |
+| --------------------- | ----------------------- | --------------------------------------- |
+| **Runtime**           | Node.js                 | 18+                                     |
+| **Backend Framework** | Express.js              | 4.x (FastDial, GIA), 5.x (Service-Form) |
+| **Database**          | MySQL                   | 8.x via mysql2                          |
+| **Frontend**          | React + Vite            | React 18/19                             |
+| **CSS**               | TailwindCSS             | 3.x / 4.x                               |
+| **Auth**              | JWT (jsonwebtoken)      | Bearer token                            |
+| **Passwords**         | bcrypt / bcryptjs       | Salted hashing                          |
+| **File Upload**       | multer + AWS S3         | Memory storage → S3                     |
+| **Payments**          | Razorpay                | INR currency                            |
+| **OTP**               | MessageCentral          | SMS verification                        |
+| **Real-time**         | Socket.IO               | 4.x                                     |
+| **Email**             | Nodemailer + Gmail SMTP | —                                       |
 
 ---
 
@@ -115,7 +115,7 @@ FastDial-Backend-main/backend/
 │   ├── customers/
 │   │   └── customersdataController.js  # Duplicate folder (only getSLIDER_IMAGES used)
 │   ├── vendors/
-│   │   ├── authController.js      # Vendor signup, login, OTP, JWT protect
+│   │   ├── authController.js      # , login, OTP, JWT protect
 │   │   └── vendordataController.js # Vendor bookings, subscriptions, payments, services
 │   ├── chatController.js          # Chat room creation, message save/fetch
 │   └── errorController.js         # Global error handler
@@ -230,22 +230,26 @@ Service-Form-main/
 ## FastDial Key Files
 
 ### app.js
+
 - **Purpose**: Express app setup, routes, Socket.IO initialization
 - **Imports**: express, http, socket.io, cors, helmet, all routers, all socket handlers
 - **Exports**: HTTP server
 - **Issues**: CORS hardcoded to production domains; helmet imported but not used; 3 socket handlers attached (potential conflicts)
 
 ### dbquerieshandlers.js
-- **Purpose**: Generic data fetcher — builds SELECT * from any table/view with query param filters
+
+- **Purpose**: Generic data fetcher — builds SELECT \* from any table/view with query param filters
 - **CRITICAL SECURITY**: Column names from `req.query` are inserted directly into SQL with only backtick escaping — vulnerable to SQL injection
 - **Used by**: Nearly every GET endpoint across the app
 
 ### sqlStatementGenarator.js
+
 - **Purpose**: Generic INSERT/UPDATE statement builder from req.body
 - **CRITICAL SECURITY**: Column names from `req.body` keys directly interpolated into SQL
 - **Used by**: Nearly every POST/PUT endpoint
 
 ### customer authController.js
+
 - **Purpose**: Customer signup (OTP-only, no password), login (OTP verify)
 - **Note**: Hardcoded test credentials — mobile `9999988888` with OTP `1234` bypasses verification
 - **Auth**: JWT with { mobile, customer_id } payload
@@ -257,23 +261,27 @@ Service-Form-main/
 ## CRITICAL Severity
 
 ### BUG-001: SQL Injection in dbquerieshandlers.js (All 3 Repos)
+
 - **File**: `database/dbquerieshandlers.js` (FastDial, GIA, Service-Form)
 - **Root Cause**: User-controlled query parameter keys used as column names in WHERE clause
 - **Fix**: Validate column names against an allowlist before use
 - **Impact**: Full database read/write compromise
 
 ### BUG-002: SQL Injection in sqlStatementGenarator.js (All 3 Repos)
+
 - **File**: `database/sqlStatementGenarator.js` (FastDial, GIA, Service-Form)
 - **Root Cause**: `req.body` keys used as column names in INSERT/UPDATE statements
 - **Fix**: Validate column names against table schema allowlist
 
 ### BUG-003: Hardcoded Razorpay Secret Key
+
 - **File**: `generateSignature.js`
 - **Line**: 5
 - **Root Cause**: `key_secret = "OLviLXJzQ5bzy5z1b8IxJi0A"` hardcoded in source
 - **Fix**: Remove file or move to .env. Rotate the key immediately
 
 ### BUG-004: GIA SQL Backup Syntax Errors (6 errors)
+
 - **File**: `dbBackup.sql`
 - **L348**: `topics` references `chapters` FOREIGN KEY but `chapters` is created AFTER `topics`
 - **L694**: Missing comma: `fields JSON NOT NULL` missing comma before `form_name`
@@ -283,6 +291,7 @@ Service-Form-main/
 - **L1012-1023**: `subjects_purchased` has duplicate PRIMARY KEY definition
 
 ### BUG-005: Express 5 Incompatibility
+
 - **File**: `Service-Form package.json`
 - **Root Cause**: `express: "^5.1.0"` — Express 5 has breaking changes with error handling middleware, `req.params`, async routes
 - **Fix**: Downgrade to Express 4.21.x for stability
@@ -290,58 +299,69 @@ Service-Form-main/
 ## HIGH Severity
 
 ### BUG-006: ENV Variable Name Mismatch (FastDial Email)
+
 - **File**: `sendMail.js`
 - **Code uses**: `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_SERVICE`, `EMAIL_FROM`
 - **.env defines**: `SMTP_EMAIL`, `SMTP_PASS`
 - **Fix**: Align env variable names
 
 ### BUG-007: Missing uuid Dependency (FastDial + Service-Form)
+
 - **File**: package.json in both repos
 - **Root Cause**: `s3bucket.js` uses `require("uuid")` but `uuid` not in dependencies
 - **Fix**: `npm install uuid`
 
 ### BUG-008: CORS Blocks Localhost (FastDial)
+
 - **File**: `app.js`
 - **Root Cause**: `origin: ["https://quickserve.info", "https://fastdial.in"]` — no localhost
 - **Fix**: Add localhost origins in development mode
 
 ### BUG-009: GIA Room Messages Not Initialized
+
 - **File**: `GIA app.js`
 - **Root Cause**: `room.messages.push(chatMessage)` but `messages` array never created on room object
 - **Fix**: Add `messages: []` to room creation
 
 ### BUG-010: GIA `socket.connectedRooms` Wrong Property
+
 - **File**: `GIA app.js`
 - **Root Cause**: `socket.connectedRooms` should be `socket.rooms` (Socket.IO v4 API)
 - **Fix**: Change to `socket.rooms`
 
 ### BUG-011: Vendor Service Row Access Bug
+
 - **File**: `vendor authController.js`
 - **Root Cause**: `serviceRow.service_id` — but `db()` returns array, should be `serviceRow[0]?.service_id`
 - **Fix**: Access first element of result array
 
 ### BUG-012: chatRoom.js createChatRoom Destructuring Bug
+
 - **File**: `chatRoom.js`
 - **Root Cause**: `const [result] = await db(...)` — `db()` returns result directly, not `[result]`
 - **Fix**: Change to `const result = await db(...)`
 
 ### BUG-013: chatController.js Parameter Mismatch
+
 - **File**: `chatController.js`
 - **Root Cause**: Function accepts `(vendor_id, customer_id)` but `socket.js` calls with 3 args `(vendor_id, customer_id, admin_id)`
 - **Fix**: Add `admin_id` parameter support
 
 ### BUG-014: Razorpay ENV Mismatch (FastDial)
+
 - **File**: customersdataController.js, vendordataController.js
 - **Code uses**: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
 - **.env defines**: `RAZORPAY_KEY_ID`, `RAZORPAY_SECRET`
 - **Fix**: Align to `RAZORPAY_SECRET` in code or vice versa
 
 ### BUG-015: Service-Form Global Error Handler Disabled
+
 - **File**: `Service-Form app.js`
 - **Root Cause**: `// app.use(globalErrorHandler);` is commented out
 - **Fix**: Uncomment and import the error handler
 
 ### BUG-016: Service-Form User Routes Unprotected
+
 - **File**: `userRouter.js`
 - **Root Cause**: `// router.use(authController.protectUser);` is commented out — all user data routes are public
 - **Fix**: Uncomment auth middleware
@@ -349,21 +369,25 @@ Service-Form-main/
 ## MEDIUM Severity
 
 ### BUG-017: Duplicate `getADMINS` Route
+
 - **File**: `adminRouter.js`
 - **Root Cause**: `router.get("/data/getADMINS", ...)` defined twice
 - **Fix**: Remove duplicate
 
 ### BUG-018: Excessive Connection Pool Size
+
 - **File**: All `db.js` files
 - **Root Cause**: `connectionLimit: 1000` — far too high for most servers
 - **Fix**: Reduce to 10-25 for development
 
 ### BUG-019: Mixed Callback/Promise Usage in Payment Handlers
+
 - **File**: customersdataController.js
 - **Root Cause**: `db()` returns a Promise but is called with callback syntax `db(query, params, (err, results) => {})`
 - **Fix**: Use `await db(query, params)` consistently
 
 ### BUG-020: Hardcoded Test Credentials
+
 - **File**: `customer authController.js`
 - **Root Cause**: `if (mobile === "9999988888" && otp === "1234")` — bypasses all auth
 - **Fix**: Move to env variable or remove for production
@@ -374,13 +398,13 @@ Service-Form-main/
 
 ## AWS Dependencies Map
 
-| File | Repo | Service | Purpose | Critical |
-|---|---|---|---|---|
-| `middlewares/s3bucket.js` | FastDial | S3 | Image upload/delete | Yes |
-| `middlewares/s3bucket.js` | GIA | S3 | Document upload | Yes |
-| `middleware/s3bucket.js` | Service-Form | S3 | Document upload | Yes |
-| `customersdataController.js` | FastDial | S3 | Direct S3 delete in controller | Yes |
-| `package.json` | All | aws-sdk | SDK dependency | Yes |
+| File                         | Repo         | Service | Purpose                        | Critical |
+| ---------------------------- | ------------ | ------- | ------------------------------ | -------- |
+| `middlewares/s3bucket.js`    | FastDial     | S3      | Image upload/delete            | Yes      |
+| `middlewares/s3bucket.js`    | GIA          | S3      | Document upload                | Yes      |
+| `middleware/s3bucket.js`     | Service-Form | S3      | Document upload                | Yes      |
+| `customersdataController.js` | FastDial     | S3      | Direct S3 delete in controller | Yes      |
+| `package.json`               | All          | aws-sdk | SDK dependency                 | Yes      |
 
 ## Localhost Replacement Strategy
 
@@ -390,13 +414,13 @@ Replace all S3 uploads with **local filesystem storage** using multer disk stora
 
 # DELIVERABLE 6 — THIRD-PARTY API AUDIT
 
-| Service | Repo(s) | Purpose | Required | Localhost Strategy |
-|---|---|---|---|---|
-| **Razorpay** | All 3 | Payment processing | Critical for payments | Use test keys (`rzp_test_*`) — works without real money |
-| **MessageCentral** | All 3 | OTP SMS delivery | Critical for auth | Mock: auto-verify with code `123456` or fallback configuration |
-| **Google Maps** | FastDial frontend | Geolocation, address | Optional | Keep test key or use mock coordinates |
-| **OpenAI** | GIA | AI features | Optional | Not actively used in source code found |
-| **Gmail SMTP** | FastDial, Service-Form | Email notifications | Optional | Log to console instead of sending |
+| Service            | Repo(s)                | Purpose              | Required              | Localhost Strategy                                             |
+| ------------------ | ---------------------- | -------------------- | --------------------- | -------------------------------------------------------------- |
+| **Razorpay**       | All 3                  | Payment processing   | Critical for payments | Use test keys (`rzp_test_*`) — works without real money        |
+| **MessageCentral** | All 3                  | OTP SMS delivery     | Critical for auth     | Mock: auto-verify with code `123456` or fallback configuration |
+| **Google Maps**    | FastDial frontend      | Geolocation, address | Optional              | Keep test key or use mock coordinates                          |
+| **OpenAI**         | GIA                    | AI features          | Optional              | Not actively used in source code found                         |
+| **Gmail SMTP**     | FastDial, Service-Form | Email notifications  | Optional              | Log to console instead of sending                              |
 
 ---
 
@@ -583,6 +607,7 @@ CREATE TABLE IF NOT EXISTS VENDORS (
 # DELIVERABLE 10 — DATABASE SETUP GUIDE
 
 ## Prerequisites
+
 1. **MySQL 8.x** installed and running on port 3306
 2. **Node.js 18+** installed
 3. `root` user with password `root` (or update `.env` files)
@@ -590,6 +615,7 @@ CREATE TABLE IF NOT EXISTS VENDORS (
 ## Step-by-Step Setup
 
 ### 1. Create Databases
+
 ```sql
 CREATE DATABASE IF NOT EXISTS fast_dial;
 CREATE DATABASE IF NOT EXISTS gia_form;
@@ -597,6 +623,7 @@ CREATE DATABASE IF NOT EXISTS service_form;
 ```
 
 ### 2. Import Schemas
+
 ```bash
 # FastDial
 mysql -u root -proot fast_dial < fast_dial_schema.sql
@@ -609,6 +636,7 @@ mysql -u root -proot service_form < Service-Form-main/backend/database/dbschema.
 ```
 
 ### 3. Enable MySQL Event Scheduler (for Service-Form auto-expiry)
+
 ```sql
 SET GLOBAL event_scheduler = ON;
 ```
@@ -618,6 +646,7 @@ SET GLOBAL event_scheduler = ON;
 # DELIVERABLE 16 — LOCALHOST SETUP GUIDE
 
 ## Prerequisites
+
 1. **Node.js 18+**
 2. **MySQL 8.x**
 3. **Git**

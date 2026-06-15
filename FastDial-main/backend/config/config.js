@@ -6,18 +6,24 @@
 const path = require('path');
 const dotenv = require('dotenv');
 
-// Load environment variables from root .env file
+const backendEnvPath = path.resolve(__dirname, '../.env');
 const rootEnvPath = path.resolve(__dirname, '../../.env');
 
-const result = dotenv.config({ path: rootEnvPath });
+let result = dotenv.config({ path: backendEnvPath });
+
+if (result.error && result.error.code === 'ENOENT') {
+  result = dotenv.config({ path: rootEnvPath });
+}
 
 if (result.error && result.error.code !== 'ENOENT') {
   console.error('Error loading .env file:', result.error);
 }
 
 // Log loaded configuration (without sensitive values)
+const serverPort = parseInt(process.env.PORT || '3000');
+
 const loadedConfig = {
-  PORT: process.env.PORT || 3000,
+  PORT: serverPort,
   ADMIN_PORT: process.env.ADMIN_PORT || 5173,
   VENDOR_PORT: process.env.VENDOR_PORT || 5174,
   NODE_ENV: process.env.NODE_ENV || 'production',
@@ -40,7 +46,7 @@ module.exports = {
 
   // Server
   server: {
-    port: parseInt(process.env.PORT || '3000'),
+    port: serverPort,
     adminPort: parseInt(process.env.ADMIN_PORT || '5173'),
     vendorPort: parseInt(process.env.VENDOR_PORT || '5174'),
     nodeEnv: process.env.NODE_ENV || 'production',
@@ -89,7 +95,7 @@ module.exports = {
 
   // API URLs
   api: {
-    url: process.env.REACT_APP_API_URL || 'http://localhost:3000/api/v1',
-    socketUrl: process.env.REACT_APP_SOCKET_URL || 'http://localhost:3000',
+    url: process.env.REACT_APP_API_URL || `http://localhost:${serverPort}/api/v1`,
+    socketUrl: process.env.REACT_APP_SOCKET_URL || `http://localhost:${serverPort}`,
   },
 };
